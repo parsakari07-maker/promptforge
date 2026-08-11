@@ -1,0 +1,30 @@
+{
+  "name": "promptforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Persian-language AI image-editing prompt bank. Telegram content factory -> Gemini processing -> Supabase -> admin review -> Eitaa Mini App.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "hono": "^4.13.1",
+    "@supabase/supabase-js": "^2.112.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.120.1",
+    "vitest": "^4.1.10",
+    "@cloudflare/vitest-pool-workers": "^0.21.0",
+    "@types/node": "^26.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Reuses the existing Worker. Do not rename / do not create a second Worker.
+  "name": "promptforge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": {
+    "enabled": true
+  },
+
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+
+  // Secrets (TELEGRAM_BOT_TOKEN, GEMINI_API_KEY, SUPABASE_URL,
+  // SUPABASE_SERVICE_ROLE_KEY) are intentionally NOT declared here.
+  // They are set with `wrangler secret put <NAME>` and injected by Cloudflare
+  // at runtime. See src/types/env.ts for the typed Env interface and
+  // .env.example for the list of required names.
+
+  "queues": {
+    // Producer: fetch() pushes ingestion jobs onto the existing queue.
+    "producers": [
+      { "binding": "PROMPT_QUEUE", "queue": "promptforge-queue" }
+    ],
+    // Consumer: queue() drains the same existing queue.
+    // No dead_letter_queue is configured on purpose — adding one would mean
+    // creating a second Cloudflare Queue, which the spec forbids. Terminal
+    // failures are instead recorded as FAILED in `processing_jobs` and the
+    // message is acknowledged so it does not redeliver forever (see
+    // src/queue/consumer.ts, added in a later phase).
+    "consumers": [
+      {
+        "queue": "promptforge-queue",
+        "max_batch_size": 5,
+        "max_batch_timeout": 30,
+        "max_retries": 3
+      }
+    ]
+  }
+
+  // A `assets` block for serving the built admin SPA from this same Worker
+  // is added in the Admin phase, once admin/ actually contains a build.
+}
